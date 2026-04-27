@@ -331,7 +331,7 @@ function renderQuickForecast(data, hours) {
 }
 
 /**
- * Render 24-hour timeline forecast
+ * Render 24-hour timeline forecast as SVG temperature chart
  * @param {Object} data - Forecast data from API
  */
 function renderTimelineForecast(data) {
@@ -341,21 +341,59 @@ function renderTimelineForecast(data) {
         return;
     }
 
-    const next24Hours = data.list.slice(0, 8);
+    const entries = data.list.slice(0, 8);
+    const temps = entries.map(e => e.main.temp);
+    const minT = Math.min(...temps) - 1;
+    const maxT = Math.max(...temps) + 1;
+    const range = (maxT - minT) || 1;
 
-    timelineContainer.innerHTML = next24Hours
-        .map((entry) => {
-            const date = new Date(entry.dt * 1000);
-            const hourLabel = `${String(date.getHours()).padStart(2, '0')}:00`;
+    const W = 800, H = 120;
+    const padX = 55, padTop = 38, padBot = 10;
+    const chartH = H - padTop - padBot;
+    const n = entries.length;
 
-            return `
-                <article class="timeline-item">
-                    <p class="timeline-time">${hourLabel}</p>
-                    <p class="timeline-temp">${formatTemperature(entry.main.temp)}</p>
-                </article>
-            `;
-        })
-        .join('');
+    const getX = (i) => padX + (i / (n - 1)) * (W - padX * 2);
+    const getY = (t) => padTop + (1 - (t - minT) / range) * chartH;
+
+    const pts = temps.map((t, i) => ({ x: getX(i), y: getY(t), t }));
+
+    const curvePath = pts.reduce((acc, p, i) => {
+        if (i === 0) return `M${p.x},${p.y}`;
+        const prev = pts[i - 1];
+        const cpx = (prev.x + p.x) / 2;
+        return `${acc} C${cpx},${prev.y} ${cpx},${p.y} ${p.x},${p.y}`;
+    }, '');
+
+    const areaPath = `${curvePath} L${pts[n - 1].x},${H} L${pts[0].x},${H} Z`;
+
+    const dotsHTML = pts.map(p => `
+        <text x="${p.x}" y="${p.y - 9}" text-anchor="middle" font-size="16" font-weight="700"
+              font-family="Inter,sans-serif" fill="rgba(255,255,255,0.9)">${p.t.toFixed(0)}°</text>
+        <circle cx="${p.x}" cy="${p.y}" r="5" fill="#fbbf24" stroke="rgba(255,255,255,0.3)" stroke-width="2.5"/>
+    `).join('');
+
+    const hoursHTML = entries.map(e => {
+        const d = new Date(e.dt * 1000);
+        return `<span>${String(d.getHours()).padStart(2, '0')}:00</span>`;
+    }).join('');
+
+    timelineContainer.innerHTML = `
+        <div class="chart-wrap">
+            <svg viewBox="0 0 ${W} ${H}" class="temp-chart" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.30"/>
+                        <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.02"/>
+                    </linearGradient>
+                </defs>
+                <path d="${areaPath}" fill="url(#areaGrad)"/>
+                <path d="${curvePath}" fill="none" stroke="#fbbf24" stroke-width="2.5"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+                ${dotsHTML}
+            </svg>
+            <div class="chart-hours">${hoursHTML}</div>
+        </div>
+    `;
 }
 
 /**
