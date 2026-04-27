@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sv">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,39 +9,69 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://api.openweathermap.org">
 
-    <link rel="stylesheet" href="style.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="src/css/style.css" media="print" onload="this.media='all'">
 </head>
 <body>
+    <div class="atmosphere" aria-hidden="true"></div>
     <div class="container">
-        <header>
-            <h1>Weather Finder</h1>
-            <p>Enter a city to see the current weather and forecast</p>
-        </header>
-        <main>
-            <form id="weather-form">
-                <label for="city-input">City Name</label>
-                <input type="text" id="city-input" placeholder="Enter city name" required>
-                <label for="hours-select">Select forecast duration</label>
-                <select id="hours-select">
-                    <option value="3">3 timmar</option>
-                    <option value="6">6 timmar</option>
-                    <option value="9">9 timmar</option>
-                    <option value="12">12 timmar</option>
-                </select>
-                <button type="submit" id="searchButton">Get Weather</button>
-            </form>
-            <div id="loader" class="hidden">
-                <div class="spinner"></div>
-                <p>Fetching weather...</p>
+        <header class="site-header">
+            <div>
+                <h1>Weather Finder</h1>
+                <p class="subtitle">Tydlig prognosvy med aktuell data, timprognos och snabba stadval.</p>
             </div>
-            <div id="weather-result" class="hidden"></div>
-            <p id="error-message" class="error hidden" aria-live="polite"></p>
+        </header>
+
+        <main>
+            <section class="search-panel">
+                <form id="weather-form" class="search-form">
+                    <label for="city-input">Stad</label>
+                    <input type="text" id="city-input" placeholder="Skriv stad, t.ex. Stockholm" required autocomplete="off">
+
+                    <label for="hours-select">Prognos (timmar)</label>
+                    <select id="hours-select">
+                        <option value="3">3 timmar</option>
+                        <option value="6" selected>6 timmar</option>
+                        <option value="9">9 timmar</option>
+                        <option value="12">12 timmar</option>
+                    </select>
+
+                    <button type="submit" id="searchButton">Visa väder</button>
+                </form>
+
+                <div class="control-row" aria-label="Enhetskontroller">
+                    <button type="button" class="unit-button" id="wind-toggle">Vind: m/s</button>
+                </div>
+
+                <button type="button" id="save-favorite" class="save-favorite">Spara stad</button>
+
+                <div class="quick-cities" aria-label="Snabbval städer">
+                    <button type="button" class="quick-city" data-city="Stockholm">Stockholm</button>
+                    <button type="button" class="quick-city" data-city="Göteborg">Göteborg</button>
+                    <button type="button" class="quick-city" data-city="Malmö">Malmö</button>
+                    <button type="button" class="quick-city" data-city="Uppsala">Uppsala</button>
+                </div>
+
+                <section class="favorites-block" aria-label="Favoritstäder">
+                    <h3>Favoriter</h3>
+                    <div id="favorites-list" class="favorites-list"></div>
+                </section>
+            </section>
+
+            <section class="result-panel" aria-live="polite">
+                <div id="loader" class="loader hidden">
+                    <div class="spinner"></div>
+                    <p>Hämtar väderdata...</p>
+                </div>
+                <div id="weather-result" class="hidden"></div>
+                <p id="error-message" class="error hidden" aria-live="polite"></p>
+            </section>
         </main>
+
         <footer>
             <p>Powered by OpenWeatherMap</p>
         </footer>
-    </div> 
-    <script type="module" src="script.js" defer></script>
+    </div>
+    <script type="module" src="src/js/script.js" defer></script>
 </body>
 </html>
 
